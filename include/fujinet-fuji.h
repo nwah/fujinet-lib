@@ -309,6 +309,7 @@ bool fuji_enable_udpstream(uint16_t port, char *host);
  * THIS IS BOGUS. Apple and Atari both just return "true" for any device.
  * TODO: remove this if it isn't going to be properly implemented on FN.
  *       which I think it could be by looking on FN side by looking at Config
+ * MSX asks the FujiNet, which answers for FUJI_DEVICEID_MSX_RAM and fails for other devices (false).
  * @return the enabled status of the given device: NOTE: ALWAYS RETURNS TRUE AT MOMENT
  */
 bool fuji_get_device_enabled_status(uint8_t d);
@@ -521,11 +522,19 @@ extern void fuji_enable_user_rom(void);
 #define FUJI_CART_MODE_UNAPI_BASIC    0x1C  /* No user ROM or CONFIG; boots to BASIC */
 
 /* Expanded slot: subslot 0 is CONFIG (power-on) or user ROM A, 1 UNAPI,
-   2 Nextor, 3 user ROM B.  OR these into FUJI_CART_MODE_POWER_ON. */
+   2 Nextor, 3 user ROM B.  OR these into FUJI_CART_MODE_POWER_ON, except
+   FUJI_CART_MODE_RAM_OFF, which is cleared. */
 #define FUJI_CART_MODE_POWER_ON       0x3C
 #define FUJI_CART_MODE_USER_ROM_A     0x01
 #define FUJI_CART_MODE_NEXTOR         0x02
 #define FUJI_CART_MODE_USER_ROM_B     0x40
+/* Set in FUJI_CART_MODE_POWER_ON; clear it (mode &= ~FUJI_CART_MODE_RAM_OFF)
+   beside FUJI_CART_MODE_NEXTOR to turn on the cartridge's 128K RAM expansion. */
+#define FUJI_CART_MODE_RAM_OFF        0x08
+
+/* Pseudo device for fuji_enable_device, fuji_disable_device and
+   fuji_get_device_enabled_status: the persisted RAM expansion setting. */
+#define FUJI_DEVICEID_MSX_RAM         0xFE
 
 /**
  * @brief MSX only: restarts the machine in a FUJI_CART_MODE_*. Does not return.
